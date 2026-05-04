@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Панель мониторинга менеджера</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --line:#e6edf6;
+      --shadow:0 10px 24px rgba(15,23,42,.08);
+      --radius:14px;
+
+      --blue:#2f6df6;
+      --blue-weak:#e8f0ff;
+
+      --teal:#18b7a4;
+      --teal-weak:#e7fbf8;
+
+      --green:#22c55e;
+      --green-weak:#e9fbea;
+
+      --amber:#f59e0b;
+      --amber-weak:#fff4df;
+
+      --red:#ef4444;
+      --red-weak:#ffe7e7;
+
+      --purple:#7c3aed;
+      --purple-weak:#f1eaff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    .wrap{max-width:1200px;margin:0 auto;padding:14px 16px 22px}
+
+    /* Top bar */
+    .topbar{
+      background:#fff;
+      border-bottom:1px solid var(--line);
+    }
+    .topbar .inner{
+      max-width:1200px;margin:0 auto;padding:10px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .brand{display:flex;align-items:center;gap:10px;min-width:220px}
+    .brand .logo{
+      width:26px;height:26px;border-radius:8px;background:#111827;
+    }
+    .brand .title{font-weight:700}
+    .actions{display:flex;align-items:center;gap:10px}
+    .search{
+      width:min(420px,42vw);
+      display:flex;align-items:center;gap:8px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:8px 10px;
+      background:#fafcff;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .search input{
+      border:none;outline:none;background:transparent;width:100%;
+      font-size:13px;color:var(--text);
+    }
+    .pill{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;color:var(--muted);
+      display:flex;align-items:center;gap:6px;
+      user-select:none;
+    }
+    .iconbtn{
+      width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+      background:#fff;display:grid;place-items:center;color:var(--muted);
+      cursor:pointer;
+    }
+    .btn-primary{
+      border:none;
+      background:#1d4ed8;
+      color:#fff;
+      padding:9px 12px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;align-items:center;gap:8px;
+      box-shadow:0 10px 20px rgba(29,78,216,.18);
+    }
+
+    /* Header progress */
+    .header{
+      margin-top:12px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .progressline{
+      flex:1;
+      display:flex;align-items:center;gap:10px;min-height:34px;
+    }
+    .progressline .label{font-size:12px;color:var(--muted);white-space:nowrap}
+    .bar{
+      flex:1;height:8px;background:#e9eef6;border-radius:999px;overflow:hidden;
+      position:relative;
+    }
+    .bar > i{
+      display:block;height:100%;
+      width:40%;
+      background:linear-gradient(90deg, #ef4444, #fb7185);
+      border-radius:999px;
+    }
+    .progressmeta{
+      display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;white-space:nowrap;
+    }
+    .seg{
+      display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
+    }
+    .seg button{
+      border:none;background:transparent;padding:6px 10px;font-size:12px;color:var(--muted);
+      cursor:pointer;
+    }
+    .seg button.active{background:#eef4ff;color:#1d4ed8;font-weight:700}
+
+    /* Grid */
+    .kpis{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+    }
+    .grid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 2.1fr 1.2fr;
+      gap:12px;
+      align-items:start;
+    }
+    .grid-left{
+      display:grid;
+      grid-template-rows: auto auto;
+      gap:12px;
+    }
+    .grid-right{
+      display:grid;
+      grid-template-rows: auto auto;
+      gap:12px;
+    }
+
+    /* Cards */
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .card .pad{padding:14px}
+    .card h3{
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.02em;
+      text-transform:uppercase;
+    }
+    .value{
+      margin-top:8px;
+      font-size:26px;
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+    .sub{
+      margin-top:6px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;align-items:center;gap:8px;
+    }
+    .delta.up{color:#16a34a}
+    .delta.down{color:#dc2626}
+
+    .cardhead{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+    }
+    .cardhead .left{
+      display:flex;align-items:center;gap:8px;
+      font-weight:800;
+      font-size:13px;
+    }
+    .cardhead .right{display:flex;align-items:center;gap:8px}
+    .smallseg{
+      display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
+    }
+    .smallseg button{
+      border:none;background:transparent;padding:5px 8px;font-size:12px;color:var(--muted);cursor:pointer;
+    }
+    .smallseg button.active{background:#eef4ff;color:#1d4ed8;font-weight:800}
+
+    /* Funnel */
+    .funnel{padding:10px 14px 14px}
+    .frow{
+      display:grid;
+      grid-template-columns: 160px 64px 1fr 60px;
+      gap:10px;
+      align-items:center;
+      padding:6px 0;
+    }
+    .frow .lbl{font-size:12px;color:var(--muted)}
+    .count{
+      display:flex;align-items:center;gap:6px;justify-content:flex-start;
+      font-size:12px;font-weight:800;color:var(--text);
+    }
+    .chip{
+      display:inline-flex;align-items:center;gap:4px;
+      padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;
+      border:1px solid var(--line);
+      background:#fff;color:var(--muted);
+    }
+    .chip.up{background:var(--green-weak);border-color:#b7f0c8;color:#15803d}
+    .chip.down{background:var(--red-weak);border-color:#ffc0c0;color:#b91c1c}
+
+    .track{height:14px;border-radius:999px;background:#eef2f7;overflow:hidden;position:relative}
+    .fill{height:100%;border-radius:999px}
+    .pct{font-size:12px;color:var(--muted);text-align:right;font-weight:700}
+
+    /* Tasks */
+    .tasks{padding:12px 14px 14px}
+    .task{
+      display:grid;
+      grid-template-columns: 18px 1fr auto;
+      gap:10px;
+      align-items:center;
+      padding:10px 0;
+      border-bottom:1px solid var(--line);
+    }
+    .task:last-child{border-bottom:none}
+    .cb{
+      width:16px;height:16px;border-radius:4px;border:1px solid var(--line);background:#fff;
+      display:grid;place-items:center;color:#16a34a;font-size:12px;
+    }
+    .task .t1{font-size:13px;font-weight:800}
+    .task .t2{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tag{
+      font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+      display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    }
+    .tag.blue{background:var(--blue-weak);border-color:#cfe0ff;color:#1d4ed8}
+    .tag.green{background:var(--green-weak);border-color:#b7f0c8;color:#15803d}
+    .tag.amber{background:var(--amber-weak);border-color:#ffe1a6;color:#a16207}
+    .tag.red{background:var(--red-weak);border-color:#ffc0c0;color:#b91c1c}
+    .tag.purple{background:var(--purple-weak);border-color:#dcc7ff;color:#5b21b6}
+
+    .task .meta{
+      display:flex;align-items:center;gap:10px;justify-content:flex-end;
+      font-size:12px;color:var(--muted);
+    }
+    .time{font-weight:900;color:#94a3b8}
+    .time.red{color:#dc2626}
+
+    /* Rating */
+    .rating{padding:12px 14px 14px}
+    .rankbox{
+      background:#eef6ff;border:1px solid #d8e8ff;border-radius:12px;
+      padding:12px;
+      display:flex;gap:12px;align-items:center;
+      margin-bottom:10px;
+    }
+    .ranknum{font-size:26px;font-weight:900;color:#1d4ed8}
+    .ranktxt{font-size:12px;color:var(--muted)}
+    .ranktxt b{color:var(--text)}
+    .rlist{margin-top:8px;display:flex;flex-direction:column;gap:10px}
+    .rrow{
+      display:grid;
+      grid-template-columns: 20px 1fr 1fr 44px;
+      gap:10px;align-items:center;
+    }
+    .dot{
+      width:18px;height:18px;border-radius:999px;display:grid;place-items:center;
+      font-size:10px;font-weight:900;color:#fff;
+    }
+    .dot.blue{background:var(--blue)}
+    .dot.green{background:var(--green)}
+    .dot.purple{background:var(--purple)}
+    .dot.amber{background:var(--amber)}
+    .dot.red{background:var(--red)}
+
+    .name{font-size:12px;font-weight:800}
+    .pbar{height:6px;border-radius:999px;background:#eef2f7;overflow:hidden}
+    .pbar > i{display:block;height:100%;width:50%;background:var(--blue)}
+    .perc{font-size:12px;color:var(--muted);font-weight:900;text-align:right}
+
+    /* Chart */
+    .chart{padding:12px 14px 14px}
+    .chart h2{
+      margin:0 0 10px 0;
+      font-size:16px;font-weight:900;
+    }
+    .legend{
+      display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px;
+      justify-content:flex-end;margin-top:-22px;
+    }
+    .leg{
+      display:flex;align-items:center;gap:8px;
+    }
+    .swatch{
+      width:18px;height:0;border-top:3px solid #1e3a8a;border-radius:2px;
+    }
+    .swatch.dash{border-top-style:dashed;border-top-color:#94a3b8}
+    .svgwrap{margin-top:10px;border-top:1px solid transparent}
+    .xlabels{display:flex;justify-content:space-between;color:#94a3b8;font-size:11px;margin-top:6px}
+    .ylabels{
+      position:absolute;left:0;top:0;bottom:20px;width:42px;
+      display:flex;flex-direction:column;justify-content:space-between;
+      color:#94a3b8;font-size:11px;
+    }
+
+    /* Popover */
+    .pop{
+      position:fixed;
+      z-index:9999;
+      min-width:320px;
+      max-width:min(420px, 90vw);
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      box-shadow:0 18px 45px rgba(15,23,42,.18);
+      padding:10px 10px 12px;
+      display:none;
+    }
+    .pop.show{display:block}
+    .pop h4{
+      margin:0 0 8px 0;
+      font-size:12px;
+      color:#94a3b8;
+      text-transform:uppercase;
+      letter-spacing:.02em;
+    }
+    .plist{display:flex;flex-direction:column;gap:8px}
+    .pitem{
+      display:grid;
+      grid-template-columns: 1fr auto auto;
+      gap:10px;
+      align-items:center;
+      font-size:12px;
+    }
+    .pitem .who{color:var(--text);font-weight:700}
+    .amt{font-weight:900;color:var(--text);white-space:nowrap}
+    .kpi-card{cursor:default;position:relative}
+    .kpi-card:focus-within{outline:2px solid #cfe0ff;outline-offset:2px}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .kpis{grid-template-columns:repeat(2,1fr)}
+      .grid{grid-template-columns:1fr}
+      .search{display:none}
+    }
+    @media (max-width: 520px){
+      .kpis{grid-template-columns:1fr}
+      .frow{grid-template-columns: 140px 58px 1fr 50px}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="title">Панель</div>
+        <div class="logo" aria-hidden="true"></div>
+      </div>
+
+      <div class="actions">
+        <div class="search" role="search">
+          <span aria-hidden="true">🔎</span>
+          <input placeholder="Быстрый поиск..." />
+        </div>
+        <div class="pill" title="Язык интерфейса">RU</div>
+        <button class="iconbtn" title="Уведомления" aria-label="Уведомления">🔔</button>
+        <button class="btn-primary" title="Создать">＋ Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="header">
+      <div class="progressline">
+        <div class="label">Закрыто в этом месяце: <b id="closedMonthLabel">—</b></div>
+        <div class="bar" aria-label="Прогресс выполнения плана">
+          <i id="planFill"></i>
+        </div>
+      </div>
+
+      <div class="progressmeta">
+        <b id="planPct">—</b>
+        <span id="planMeta">—</span>
+        <div class="seg" role="tablist" aria-label="Период">
+          <button class="active" data-period="month" type="button">Мес</button>
+          <button data-period="quarter" type="button">Кв</button>
+          <button data-period="year" type="button">Год</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpis">
+      <div class="card kpi-card" tabindex="0" data-pop="pop-closed">
+        <div class="pad">
+          <h3>Закрыто</h3>
+          <div class="value" id="kpiClosed">—</div>
+          <div class="sub"><span class="delta up" id="kpiClosedDelta">▲ —</span><span>vs прошлый месяц</span></div>
+        </div>
+      </div>
+
+      <div class="card kpi-card" tabindex="0" data-pop="pop-almost">
+        <div class="pad">
+          <h3>Почти закрыто</h3>
+          <div class="value" id="kpiAlmost">—</div>
+          <div class="sub"><span id="kpiAlmostSub">—</span></div>
+        </div>
+      </div>
+
+      <div class="card kpi-card" tabindex="0" data-pop="pop-leads">
+        <div class="pad">
+          <h3>Активных лидов</h3>
+          <div class="value" id="kpiLeads">—</div>
+          <div class="sub"><span class="delta down" id="kpiLeadsOverdue">▼ —</span><span>просрочено</span></div>
+        </div>
+      </div>
+
+      <div class="card kpi-card" tabindex="0" data-pop="pop-conv">
+        <div class="pad">
+          <h3>Конверсия</h3>
+          <div class="value" id="kpiConv">—</div>
+          <div class="sub"><span class="delta up" id="kpiConvDelta">▲ —</span><span>vs прошлый месяц</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="grid">
+      <div class="grid-left">
+        <!-- Funnel -->
+        <div class="card">
+          <div class="cardhead">
+            <div class="left">📈 Моя воронка продаж</div>
+            <div class="right">
+              <div class="smallseg" role="tablist" aria-label="Период воронки">
+                <button class="active" type="button">Мес</button>
+                <button type="button">Кв</button>
+                <button type="button">Год</button>
+              </div>
+            </div>
+          </div>
+          <div class="funnel" id="funnelRows"></div>
+        </div>
+
+        <!-- Revenue chart -->
+        <div class="card">
+          <div class="chart">
+            <h2>Динамика выручки по неделям</h2>
+            <div class="legend" aria-label="Легенда графика">
+              <div class="leg"><span class="swatch"></span>Факт</div>
+              <div class="leg"><span class="swatch dash"></span>План</div>
+            </div>
+
+            <div class="svgwrap" style="position:relative;">
+              <div class="ylabels" id="ylabels"></div>
+              <div style="margin-left:42px;">
+                <svg id="revSvg" width="100%" height="180" viewBox="0 0 760 180" role="img" aria-label="График выручки"></svg>
+                <div class="xlabels" id="xlabels"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-right">
+        <!-- Tasks -->
+        <div class="card">
+          <div class="cardhead">
+            <div class="left">☑️ Задачи на сегодня</div>
+            <div class="right">
+              <span class="tag amber" id="tasksCountPill">—</span>
+            </div>
+          </div>
+          <div class="tasks" id="taskList"></div>
+        </div>
+
+        <!-- Rating -->
+        <div class="card">
+          <div class="cardhead">
+            <div class="left">⭐ Мой рейтинг</div>
+            <div class="right">
+              <div class="smallseg" role="tablist" aria-label="Рейтинг">
+                <button class="active" type="button">Филиал</button>
+                <button type="button">Компания</button>
+              </div>
+            </div>
+          </div>
+          <div class="rating">
+            <div class="rankbox">
+              <div class="ranknum" id="rankNum">#—</div>
+              <div class="ranktxt">
+                <div><span style="color:#94a3b8;font-weight:800;">Место в филиале</span></div>
+                <div><b id="rankName">—</b></div>
+                <div id="rankMeta">—</div>
+              </div>
+            </div>
+
+            <div class="rlist" id="ratingList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popovers -->
+  <div class="pop" id="pop-closed">
+    <h4>Топ-5 закрытых сделок</h4>
+    <div class="plist" id="popClosedList"></div>
+  </div>
+
+  <div class="pop" id="pop-almost">
+    <h4>Топ-5 на финальном этапе</h4>
+    <div class="plist" id="popAlmostList"></div>
+  </div>
+
+  <div class="pop" id="pop-leads">
+    <h4>Топ-5 горячих лидов</h4>
+    <div class="plist" id="popLeadsList"></div>
+  </div>
+
+  <div class="pop" id="pop-conv">
+    <h4>Конверсия по продуктам</h4>
+    <div class="plist" id="popConvList"></div>
+  </div>
+
+  <script>
+    // ---------------------------
+    // ДАННЫЕ (пример из скриншота)
+    // ---------------------------
+    const data = {
+      period: "month",
+      month: "Февраль 2026",
+      daysLeftText: "<b>&lt;10 дней</b> осталось",
+
+      plan: { amount: 3000000 },
+      closed: { amount: 1200000, deltaPct: 12 },
+
+      almostClosed: { amount: 850000, dealsCount: 7 },
+
+      leads: { active: 24, overdue: 3 },
+
+      conversion: { totalPct: 67, deltaPp: 5 },
+
+      funnel: [
+        { name: "Входящий поток", count: 48, delta: null, color: "#93c5fd", pct: null },
+        { name: "Квалификация", count: 32, delta: +2, color: "#fde68a", pct: 67 },
+        { name: "Работа с клиентом", count: 24, delta: -5, color: "#fecaca", pct: 50 },
+        { name: "Возражения", count: 15, delta: +3, color: "#fdba74", pct: 31 },
+        { name: "Оформление сделки", count: 8, delta: +1, color: "#bbf7d0", pct: 17 },
+        { name: "Постпродажа", count: 12, delta: null, color: "#99f6e4", pct: 25 }
+      ],
+
+      tasks: [
+        { done: true,  title: "Позвонить Жаксибекову", meta: "КАСКО · 450 000 ₸", tag: { text:"Звонок", cls:"blue" }, time: "09:00" },
+        { done: false, title: "Встреча с ТОО \"КазЭнерго\"", meta: "ДМС · 320 000 ₸", tag: { text:"Встреча", cls:"purple" }, time: "11:30", timeCls:"red" },
+        { done: false, title: "Расчёт по Нурланову Б.", meta: "Жизнь · 180 000 ₸", tag: { text:"Расчёт", cls:"green" }, time: "14:00" },
+        { done: false, title: "Просрочен: Мамытбеков О.", meta: "КАСКО · вчера", tag: { text:"Просрочено", cls:"red" }, time: "!" }
+      ],
+
+      rating: {
+        rank: 3,
+        user: "Иванов Алексей",
+        totalManagers: 8,
+        executionPct: 67,
+        list: [
+          { initials:"KA", name:"Ким А.", pct: 91, barColor:"#22c55e", dot:"blue" },
+          { initials:"IM", name:"Петрова М.", pct: 82, barColor:"#22c55e", dot:"green" },
+          { initials:"IA", name:"Иванов А. (я)", pct: 67, barColor:"#1d4ed8", dot:"blue" },
+          { initials:"CK", name:"Сидоров К.", pct: 45, barColor:"#ef4444", dot:"purple" },
+          { initials:"ЖД", name:"Жуков Д.", pct: 28, barColor:"#ef4444", dot:"amber" }
+        ]
+      },
+
+      popovers: {
+        closedTop: [
+          { who:'ТОО "КазСтрой"', product:{text:"ДМС", cls:"blue"}, amount:750000 },
+          { who:"Жаксибеков Е.", product:{text:"КАСКО", cls:"amber"}, amount:450000 },
+          { who:"Сарсенова Д.", product:{text:"Имущество", cls:"purple"}, amount:220000 },
+          { who:"Нурланов Б.", product:{text:"Жизнь", cls:"green"}, amount:180000 },
+          { who:"Аблаев Е.", product:{text:"ОСАГО", cls:"red"}, amount:95000 }
+        ],
+        almostTop: [
+          { who:'АО "КазЭнерго"', product:{text:"ДМС", cls:"blue"}, amount:320000 },
+          { who:"Мамытбеков О.", product:{text:"КАСКО", cls:"amber"}, amount:200000 },
+          { who:"Сейткали А.", product:{text:"Жизнь", cls:"green"}, amount:150000 },
+          { who:'ТОО "АльтнГрупп"', product:{text:"Имущество", cls:"purple"}, amount:110000 },
+          { who:"Жумабекова А.", product:{text:"ОСАГО", cls:"red"}, amount:70000 }
+        ],
+        hotLeads: [
+          { who:"Нурмаганбетов А.", status:{text:"Просрочен", cls:"red"}, amount:500000 },
+          { who:'ТОО "MeraTex"', status:{text:"Ждёт ответа", cls:"amber"}, amount:380000 },
+          { who:"Аблаев Ерлан", status:{text:"В работе", cls:"green"}, amount:250000 },
+          { who:"Жакупов К.", status:{text:"Квалиф.", cls:"blue"}, amount:190000 },
+          { who:"Серикбаева М.", status:{text:"Новый", cls:"purple"}, amount:140000 }
+        ],
+        convByProduct: [
+          { product:"ДМС", pct:82 },
+          { product:"КАСКО", pct:74 },
+          { product:"Имущество", pct:65 },
+          { product:"Жизнь", pct:61 },
+          { product:"ОСАГО", pct:48 }
+        ]
+      },
+
+      revenue: {
+        labels: ["3–9 фев", "10–16 фев", "17–23 фев", "24–28 фев"],
+        fact:   [280000, 450000, 320000, 160000],
+        plan:   [800000, 800000, 800000, 800000]
+      }
+    };
+
+    // ---------------------------
+    // HELPERS
+    // ---------------------------
+    const fmtKzt = (n) => {
+      const s = Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return s + " ₸";
+    };
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function setPeriod(p){
+      data.period = p;
+      // Здесь обычно подгружается другой набор данных.
+      // Сейчас — демо, без запроса в API.
+      renderAll();
+    }
+
+    // ---------------------------
+    // RENDER: HEADER + KPI
+    // ---------------------------
+    function renderHeader(){
+      const closed = data.closed.amount;
+      const plan = data.plan.amount;
+      const pct = plan > 0 ? Math.round((closed/plan)*100) : 0;
+
+      document.getElementById("closedMonthLabel").textContent = fmtKzt(closed);
+      document.getElementById("planPct").textContent = pct + "%";
+      document.getElementById("planMeta").innerHTML =
+        `План: ${fmtKzt(plan)} | ${data.month} | ${data.daysLeftText}`;
+
+      document.getElementById("planFill").style.width = clamp((closed/plan)*100, 0, 100) + "%";
+
+      document.getElementById("kpiClosed").textContent = fmtKzt(data.closed.amount);
+      document.getElementById("kpiClosedDelta").textContent = `▲ +${data.closed.deltaPct}%`;
+
+      document.getElementById("kpiAlmost").textContent = fmtKzt(data.almostClosed.amount);
+      document.getElementById("kpiAlmostSub").textContent = `${data.almostClosed.dealsCount} сделок в финальной стадии`;
+
+      document.getElementById("kpiLeads").textContent = data.leads.active;
+      document.getElementById("kpiLeadsOverdue").textContent = `▼ ${data.leads.overdue}`;
+
+      document.getElementById("kpiConv").textContent = data.conversion.totalPct + "%";
+      document.getElementById("kpiConvDelta").textContent = `▲ +${data.conversion.deltaPp}pp`;
+    }
+
+    // ---------------------------
+    // RENDER: FUNNEL
+    // ---------------------------
+    function renderFunnel(){
+      const root = document.getElementById("funnelRows");
+      root.innerHTML = "";
+
+      const max = Math.max(...data.funnel.map(x => x.count));
+      data.funnel.forEach(row => {
+        const wrap = document.createElement("div");
+        wrap.className = "frow";
+
+        const lbl = document.createElement("div");
+        lbl.className = "lbl";
+        lbl.textContent = row.name;
+
+        const cnt = document.createElement("div");
+        cnt.className = "count";
+        cnt.innerHTML = `<span>${row.count}</span>`;
+        if (row.delta !== null && row.delta !== undefined){
+          const chip = document.createElement("span");
+          chip.className = "chip " + (row.delta >= 0 ? "up" : "down");
+          chip.textContent = (row.delta >= 0 ? "▲ " : "▼ ") + Math.abs(row.delta);
+          cnt.appendChild(chip);
+        }
+
+        const track = document.createElement("div");
+        track.className = "track";
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        fill.style.width = (max ? (row.count/max*100) : 0) + "%";
+        fill.style.background = row.color;
+        track.appendChild(fill);
+
+        const pct = document.createElement("div");
+        pct.className = "pct";
+        pct.textContent = (row.pct === null || row.pct === undefined) ? "" : (row.pct + "%");
+
+        wrap.append(lbl, cnt, track, pct);
+        root.appendChild(wrap);
+      });
+    }
+
+    // ---------------------------
+    // RENDER: TASKS (сортировка по убыванию важности: просрочено внизу, остальное по времени)
+    // ---------------------------
+    function parseTime(t){
+      if (!t || t === "!") return 9999;
+      const [h,m] = t.split(":").map(Number);
+      return h*60 + m;
+    }
+
+    function renderTasks(){
+      const root = document.getElementById("taskList");
+      root.innerHTML = "";
+
+      const sorted = [...data.tasks].sort((a,b) => {
+        const aOver = a.tag.text === "Просрочено";
+        const bOver = b.tag.text === "Просрочено";
+        if (aOver !== bOver) return aOver ? 1 : -1;
+        return parseTime(a.time) - parseTime(b.time);
+      });
+
+      document.getElementById("tasksCountPill").textContent = `${sorted.length} задач`;
+
+      sorted.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "task";
+
+        const cb = document.createElement("div");
+        cb.className = "cb";
+        cb.textContent = t.done ? "✓" : "";
+
+        const mid = document.createElement("div");
+        mid.innerHTML = `<div class="t1">${t.title}</div>
+                         <div class="t2">${t.meta}</div>`;
+
+        const right = document.createElement("div");
+        right.className = "meta";
+        const tag = document.createElement("span");
+        tag.className = "tag " + t.tag.cls;
+        tag.textContent = t.tag.text;
+
+        const time = document.createElement("span");
+        time.className = "time " + (t.timeCls || "");
+        time.textContent = t.time;
+
+        right.append(tag, time);
+        row.append(cb, mid, right);
+        root.appendChild(row);
+      });
+    }
+
+    // ---------------------------
+    // RENDER: RATING (по убыванию процента)
+    // ---------------------------
+    function renderRating(){
+      const r = data.rating;
+
+      document.getElementById("rankNum").textContent = `#${r.rank}`;
+      document.getElementById("rankName").textContent = r.user;
+      document.getElementById("rankMeta").textContent = `из ${r.totalManagers} менеджеров · ${r.executionPct}% выполнения`;
+
+      const root = document.getElementById("ratingList");
+      root.innerHTML = "";
+
+      const listSorted = [...r.list].sort((a,b) => b.pct - a.pct);
+
+      listSorted.forEach((x, idx) => {
+        const row = document.createElement("div");
+        row.className = "rrow";
+
+        const n = document.createElement("div");
+        n.style.color = "#94a3b8";
+        n.style.fontWeight = "900";
+        n.style.fontSize = "12px";
+        n.textContent = (idx+1);
+
+        const dot = document.createElement("div");
+        dot.className = "dot " + x.dot;
+        dot.textContent = x.initials;
+
+        const nm = document.createElement("div");
+        nm.className = "name";
+        nm.textContent = x.name;
+
+        const pbar = document.createElement("div");
+        pbar.className = "pbar";
+        const fill = document.createElement("i");
+        fill.style.width = x.pct + "%";
+        fill.style.background = x.barColor;
+        pbar.appendChild(fill);
+
+        const perc = document.createElement("div");
+        perc.className = "perc";
+        perc.textContent = x.pct + "%";
+
+        // layout: [pos+dot], name, bar, pct
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "8px";
+        left.append(n, dot);
+
+        row.append(left, nm, pbar, perc);
+        root.appendChild(row);
+      });
+    }
+
+    // ---------------------------
+    // RENDER: POPOVERS (все списки по убыванию)
+    // ---------------------------
+    function renderPopovers(){
+      const pc = document.getElementById("popClosedList");
+      pc.innerHTML = "";
+      [...data.popovers.closedTop]
+        .sort((a,b)=>b.amount-a.amount)
+        .forEach(x => pc.appendChild(popRow3(x.who, x.product, fmtKzt(x.amount))));
+
+      const pa = document.getElementById("popAlmostList");
+      pa.innerHTML = "";
+      [...data.popovers.almostTop]
+        .sort((a,b)=>b.amount-a.amount)
+        .forEach(x => pa.appendChild(popRow3(x.who, x.product, fmtKzt(x.amount))));
+
+      const pl = document.getElementById("popLeadsList");
+      pl.innerHTML = "";
+      [...data.popovers.hotLeads]
+        .sort((a,b)=>b.amount-a.amount)
+        .forEach(x => pl.appendChild(popRow3(x.who, x.status, fmtKzt(x.amount))));
+
+      const pv = document.getElementById("popConvList");
+      pv.innerHTML = "";
+      [...data.popovers.convByProduct]
+        .sort((a,b)=>b.pct-a.pct)
+        .forEach(x => {
+          const row = document.createElement("div");
+          row.className = "pitem";
+          row.innerHTML = `<div class="who">${x.product}</div>
+                           <div></div>
+                           <div class="amt">${x.pct}%</div>`;
+          pv.appendChild(row);
+        });
+    }
+
+    function popRow3(who, tag, amountText){
+      const row = document.createElement("div");
+      row.className = "pitem";
+      const whoEl = document.createElement("div");
+      whoEl.className = "who";
+      whoEl.textContent = who;
+
+      const tg = document.createElement("span");
+      tg.className = "tag " + tag.cls;
+      tg.textContent = tag.text;
+
+      const amt = document.createElement("div");
+      amt.className = "amt";
+      amt.textContent = amountText;
+
+      row.append(whoEl, tg, amt);
+      return row;
+    }
+
+    // ---------------------------
+    // RENDER: REVENUE CHART (SVG)
+    // ---------------------------
+    function renderRevenue(){
+      const svg = document.getElementById("revSvg");
+      const xlabels = document.getElementById("xlabels");
+      const ylabels = document.getElementById("ylabels");
+
+      svg.innerHTML = "";
+      xlabels.innerHTML = "";
+      ylabels.innerHTML = "";
+
+      const W = 760, H = 180;
+      const padL = 18, padR = 18, padT = 10, padB = 26;
+
+      const maxY = Math.max(...data.revenue.plan, ...data.revenue.fact);
+      const niceMax = Math.ceil(maxY / 200000) * 200000; // шаг 200k
+
+      // y labels (0..niceMax)
+      const ticks = 5;
+      for (let i=0;i<=ticks;i++){
+        const v = niceMax - (niceMax/ticks)*i;
+        const d = document.createElement("div");
+        d.textContent = (v/1000).toFixed(0) + "k";
+        ylabels.appendChild(d);
+      }
+
+      // x labels
+      data.revenue.labels.forEach(l=>{
+        const d = document.createElement("div");
+        d.textContent = l;
+        xlabels.appendChild(d);
+      });
+
+      const n = data.revenue.fact.length;
+      const x = (i)=> padL + (i*(W-padL-padR)/(n-1));
+      const y = (val)=> padT + (H-padT-padB) * (1 - (val / niceMax));
+
+      // grid lines
+      for (let i=0;i<=ticks;i++){
+        const yy = padT + (H-padT-padB)*(i/ticks);
+        const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+        line.setAttribute("x1", padL);
+        line.setAttribute("x2", W-padR);
+        line.setAttribute("y1", yy);
+        line.setAttribute("y2", yy);
+        line.setAttribute("stroke", "#e6edf6");
+        svg.appendChild(line);
+      }
+
+      // plan (dashed)
+      const planPath = buildPath(data.revenue.plan, x, y);
+      const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+      p.setAttribute("d", planPath);
+      p.setAttribute("fill","none");
+      p.setAttribute("stroke","#94a3b8");
+      p.setAttribute("stroke-width","2");
+      p.setAttribute("stroke-dasharray","6 6");
+      svg.appendChild(p);
+
+      // fact
+      const factPath = buildPath(data.revenue.fact, x, y);
+      const f = document.createElementNS("http://www.w3.org/2000/svg","path");
+      f.setAttribute("d", factPath);
+      f.setAttribute("fill","none");
+      f.setAttribute("stroke","#1e3a8a");
+      f.setAttribute("stroke-width","3");
+      f.setAttribute("stroke-linecap","round");
+      svg.appendChild(f);
+
+      // points
+      data.revenue.fact.forEach((v,i)=>{
+        const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+        c.setAttribute("cx", x(i));
+        c.setAttribute("cy", y(v));
+        c.setAttribute("r", "4.5");
+        c.setAttribute("fill","#1e3a8a");
+        svg.appendChild(c);
+      });
+    }
+
+    function buildPath(arr, x, y){
+      return arr.map((v,i)=>`${i===0?"M":"L"} ${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(" ");
+    }
+
+    // ---------------------------
+    // POPOVER BEHAVIOR
+    // ---------------------------
+    const pops = Array.from(document.querySelectorAll(".pop"));
+    function hideAll(){
+      pops.forEach(p=>p.classList.remove("show"));
+    }
+
+    function showPop(anchor, pop){
+      const r = anchor.getBoundingClientRect();
+      pop.classList.add("show");
+
+      const pr = pop.getBoundingClientRect();
+      const gap = 10;
+
+      let left = r.left;
+      let top = r.bottom + gap;
+
+      // clamp to viewport
+      left = clamp(left, 10, window.innerWidth - pr.width - 10);
+      if (top + pr.height > window.innerHeight - 10){
+        top = r.top - pr.height - gap;
+      }
+      top = clamp(top, 10, window.innerHeight - pr.height - 10);
+
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    function bindPopovers(){
+      document.querySelectorAll(".kpi-card").forEach(card=>{
+        const id = card.getAttribute("data-pop");
+        const pop = document.getElementById(id);
+
+        const onEnter = ()=>{ hideAll(); showPop(card, pop); };
+        const onLeave = (e)=>{
+          // если курсор ушёл в поповер — не прячем
+          const to = e.relatedTarget;
+          if (to && (pop.contains(to))) return;
+          pop.classList.remove("show");
+        };
+
+        card.addEventListener("mouseenter", onEnter);
+        card.addEventListener("mouseleave", onLeave);
+        card.addEventListener("focus", onEnter);
+        card.addEventListener("blur", ()=>pop.classList.remove("show"));
+
+        pop.addEventListener("mouseleave", (e)=>{
+          const to = e.relatedTarget;
+          if (to && card.contains(to)) return;
+          pop.classList.remove("show");
+        });
+      });
+
+      window.addEventListener("scroll", hideAll, {passive:true});
+      window.addEventListener("resize", hideAll);
+      document.addEventListener("keydown", (e)=>{ if(e.key==="Escape") hideAll(); });
+      document.addEventListener("click", (e)=>{
+        const isKpi = e.target.closest(".kpi-card");
+        const isPop = e.target.closest(".pop");
+        if (!isKpi && !isPop) hideAll();
+      });
+    }
+
+    // ---------------------------
+    // PERIOD SWITCH (header)
+    // ---------------------------
+    function bindPeriodSwitch(){
+      document.querySelectorAll(".seg button").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          document.querySelectorAll(".seg button").forEach(b=>b.classList.remove("active"));
+          btn.classList.add("active");
+          setPeriod(btn.dataset.period);
+        });
+      });
+    }
+
+    // ---------------------------
+    // MAIN RENDER
+    // ---------------------------
+    function renderAll(){
+      renderHeader();
+      renderFunnel();
+      renderTasks();
+      renderRating();
+      renderPopovers();
+      renderRevenue();
+    }
+
+    bindPeriodSwitch();
+    bindPopovers();
+    renderAll();
+  </script>
+</body>
+</html>

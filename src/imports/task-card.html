@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карточка задачи — CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --sidebar-bg: #1a2744;
+  --sidebar-active: #2d4a8a;
+  --sidebar-text: #8a9bbf;
+  --main-bg: #f4f6fb;
+  --white: #fff;
+  --border: #e4e8f0;
+  --text-primary: #1a2744;
+  --text-secondary: #6b7a99;
+  --text-muted: #9aa3ba;
+  --accent-blue: #2563eb;
+  --accent-blue-light: #dbeafe;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --orange: #f97316;
+  --orange-light: #ffedd5;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --yellow: #ca8a04;
+  --yellow-light: #fef9c3;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --gray-light: #f1f5f9;
+  --shadow: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 8px 28px rgba(0,0,0,.14);
+  --radius: 12px;
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--main-bg); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; font-size: 13px; }
+
+/* SIDEBAR */
+.sidebar { width: 168px; background: var(--sidebar-bg); display: flex; flex-direction: column; flex-shrink: 0; padding: 0 0 16px; }
+.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 18px 16px 20px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.logo-icon { width: 32px; height: 32px; background: var(--accent-blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; }
+.logo-title { font-weight: 700; font-size: 14px; color: #fff; }
+.logo-sub { font-size: 10px; color: var(--sidebar-text); }
+.sidebar-nav { flex: 1; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; color: var(--sidebar-text); font-size: 13px; font-weight: 500; }
+.nav-item.active { background: var(--sidebar-active); color: #fff; }
+.nav-item:hover:not(.active) { background: rgba(255,255,255,.06); color: #fff; }
+.sidebar-footer { padding: 12px 8px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.user-block { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+.user-name { font-size: 12px; font-weight: 600; color: #fff; }
+.user-role { font-size: 10px; color: var(--sidebar-text); }
+
+/* MAIN */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.topbar-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+.topbar-breadcrumb a { color: var(--accent-blue); cursor: pointer; text-decoration: none; }
+.topbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-outline { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--white); color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer; }
+.btn-outline:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+.btn-primary { padding: 6px 14px; border-radius: 6px; border: none; background: var(--accent-blue); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: #1d4ed8; }
+
+/* CONTENT */
+.content { flex: 1; overflow-y: auto; padding: 20px 24px 32px; display: flex; gap: 16px; align-items: flex-start; }
+.card-col { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.side-col { width: 272px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+
+/* BLOCK */
+.block { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px 20px; box-shadow: var(--shadow); }
+
+/* SECTION LABEL */
+.section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-work { background: var(--accent-blue-light); color: var(--accent-blue); }
+.badge-done { background: var(--green-light); color: var(--green); }
+.badge-prio-mid { background: var(--orange-light); color: var(--orange); }
+.badge-prio-high { background: var(--red-light); color: var(--red); }
+.badge-type { background: var(--purple-light); color: var(--purple); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* TASK HEADER */
+.task-id-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.task-id { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .5px; text-transform: uppercase; }
+.task-step { font-size: 11px; color: var(--text-muted); background: var(--gray-light); border-radius: 20px; padding: 2px 10px; }
+.task-title { font-size: 17px; font-weight: 700; color: var(--text-primary); line-height: 1.35; margin-bottom: 12px; }
+.task-badges { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+/* META GRID */
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.meta-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 4px; }
+.meta-value { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.meta-value.overdue { color: var(--red); font-weight: 600; }
+
+/* INLINE CLIENT */
+.client-inline { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--gray-light); border: 1px solid var(--border); cursor: pointer; position: relative; transition: border-color .15s, box-shadow .15s; user-select: none; }
+.client-inline:hover { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(37,99,235,.08); }
+.cl-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.cl-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.cl-id { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+.cl-status { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: var(--yellow-light); color: var(--yellow); }
+.cl-arrow { margin-left: auto; color: var(--text-muted); font-size: 18px; line-height: 1; transition: transform .15s; }
+.client-inline:hover .cl-arrow { transform: translateX(2px); }
+
+/* CLIENT POPUP */
+.cl-popup { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--white); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-md); padding: 14px; z-index: 200; }
+.client-inline:hover .cl-popup { display: block; }
+.popup-row { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; }
+.popup-row:last-of-type { margin-bottom: 0; }
+.popup-lbl { color: var(--text-muted); }
+.popup-val { color: var(--text-primary); font-weight: 500; }
+.popup-tags { margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }
+.ptag { font-size: 10px; padding: 2px 9px; border-radius: 20px; font-weight: 600; background: var(--accent-blue-light); color: var(--accent-blue); }
+.popup-open-btn { display: block; width: 100%; margin-top: 10px; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--white); color: var(--accent-blue); font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; font-family: inherit; }
+.popup-open-btn:hover { background: var(--accent-blue-light); }
+
+/* CONTEXT BOX */
+.context-box { background: #f0f5ff; border: 1px solid #c7d9ff; border-radius: 8px; padding: 12px 14px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.context-box strong { color: var(--text-primary); }
+
+/* OUTCOME BLOCK */
+.outcome-hint { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5; }
+.outcome-list { display: flex; flex-direction: column; gap: 8px; }
+.outcome-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 9px; border: 1.5px solid var(--border); cursor: pointer; transition: all .15s; background: var(--white); }
+.outcome-item:hover { border-color: var(--accent-blue); background: #f5f9ff; box-shadow: 0 0 0 3px rgba(37,99,235,.07); }
+.outcome-item.sel-green  { border-color: var(--green);  background: var(--green-light); }
+.outcome-item.sel-orange { border-color: var(--orange); background: var(--orange-light); }
+.outcome-item.sel-red    { border-color: var(--red);    background: var(--red-light); }
+.outcome-left { display: flex; align-items: center; gap: 10px; }
+.outcome-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.outcome-dot.green  { background: var(--green); }
+.outcome-dot.orange { background: var(--orange); }
+.outcome-dot.red    { background: var(--red); }
+.outcome-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.outcome-right { text-align: right; flex-shrink: 0; }
+.outcome-next { font-size: 11px; color: var(--text-secondary); }
+.outcome-next-id { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+/* PARTICIPANTS */
+.participants-list { display: flex; flex-direction: column; gap: 8px; }
+.participant-row { display: flex; align-items: center; gap: 10px; }
+.p-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.p-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.p-role { font-size: 10px; color: var(--text-muted); }
+
+/* COMMENTS */
+.comments-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.comment-item { display: flex; gap: 10px; }
+.c-avatar { width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 2px; }
+.c-meta { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
+.c-meta strong { color: var(--text-primary); font-weight: 600; }
+.c-text { font-size: 12px; color: var(--text-primary); line-height: 1.5; background: var(--gray-light); border-radius: 0 8px 8px 8px; padding: 7px 10px; }
+.comment-input-row { display: flex; gap: 8px; align-items: flex-end; }
+.comment-input { flex: 1; border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 12px; font-family: inherit; font-size: 12px; color: var(--text-primary); resize: none; min-height: 36px; outline: none; transition: border-color .15s; }
+.comment-input:focus { border-color: var(--accent-blue); }
+.comment-send { width: 34px; height: 34px; border-radius: 8px; background: var(--accent-blue); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.comment-send:hover { background: #1d4ed8; }
+
+/* JOURNAL */
+.journal-list { display: flex; flex-direction: column; }
+.journal-row { display: flex; gap: 10px; align-items: flex-start; font-size: 11px; color: var(--text-secondary); padding: 7px 0; border-bottom: 1px solid var(--border); }
+.journal-row:last-child { border-bottom: none; }
+.j-date { color: var(--text-muted); white-space: nowrap; flex-shrink: 0; width: 106px; }
+.j-text { flex: 1; }
+.j-text strong { color: var(--text-primary); }
+
+/* DEADLINE */
+.deadline-val { font-size: 13px; font-weight: 600; color: var(--red); }
+.deadline-val.ok { color: var(--green); }
+
+/* PRODUCT TAG */
+.ptag-lg { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 11px; border-radius: 20px; }
+
+/* ── MODAL ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,25,50,.45); backdrop-filter: blur(2px); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--white); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.22); padding: 26px 26px 22px; width: 420px; max-width: 94vw; animation: mIn .18s ease; }
+@keyframes mIn { from { transform: translateY(10px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; font-size: 20px; }
+.modal-icon.warn   { background: var(--orange-light); }
+.modal-icon.danger { background: var(--red-light); }
+.modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px; }
+.modal-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.modal-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--gray-light); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 14px; }
+.modal-warn-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #9a3412; line-height: 1.55; margin-bottom: 20px; display: flex; gap: 8px; align-items: flex-start; }
+.modal-warn-box svg { flex-shrink: 0; margin-top: 1px; }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-btn-cancel { padding: 8px 18px; border-radius: 7px; border: 1px solid var(--border); background: var(--white); color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.modal-btn-cancel:hover { border-color: var(--text-muted); }
+.modal-btn-confirm { padding: 8px 18px; border-radius: 7px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; font-family: inherit; }
+.modal-btn-confirm.green  { background: var(--green); }
+.modal-btn-confirm.green:hover  { background: #15803d; }
+.modal-btn-confirm.orange { background: var(--orange); }
+.modal-btn-confirm.orange:hover { background: #ea6c0a; }
+.modal-btn-confirm.red    { background: var(--red); }
+.modal-btn-confirm.red:hover    { background: #dc2626; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">iC</div>
+    <div>
+      <div class="logo-title">InsurCRM</div>
+      <div class="logo-sub">страхование</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Дашборд
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Лиды
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Клиенты
+    </div>
+    <div class="nav-item active">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Задачи
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Полисы
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-block">
+      <div class="user-avatar">КА</div>
+      <div>
+        <div class="user-name">Ким А.</div>
+        <div class="user-role">Менеджер</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">
+      <a>Задачи</a>
+      <span style="color:var(--text-muted)">›</span>
+      <span>TASK-0015</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-outline">Изменить</button>
+      <button class="btn-primary">✓ Взять в работу</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- LEFT -->
+    <div class="card-col">
+
+      <!-- HEADER -->
+      <div class="block">
+        <div class="task-id-row">
+          <span class="task-id">TASK-0015</span>
+          <span class="task-step">Шаг 3.1 / 5.2</span>
+        </div>
+        <div class="task-title">Согласовать условия страхования с АО «КазМунай»</div>
+        <div class="task-badges">
+          <span class="badge badge-work"><span class="dot"></span> В работе</span>
+          <span class="badge badge-prio-mid">⚡ Средний</span>
+          <span class="badge badge-type">📋 Согласование</span>
+        </div>
+      </div>
+
+      <!-- META + CLIENT -->
+      <div class="block">
+        <div class="section-label">Основное</div>
+        <div class="meta-grid" style="margin-bottom:16px;">
+          <div>
+            <div class="meta-label">Дедлайн</div>
+            <div class="meta-value overdue">⚠ 18.02.2026</div>
+          </div>
+          <div>
+            <div class="meta-label">Создана</div>
+            <div class="meta-value">15.02.2026</div>
+          </div>
+          <div>
+            <div class="meta-label">Продукт</div>
+            <div class="meta-value"><span class="ptag-lg" style="background:var(--purple-light);color:var(--purple);">ДМС</span></div>
+          </div>
+          <div>
+            <div class="meta-label">Ответственный</div>
+            <div class="meta-value">Ким А.</div>
+          </div>
+        </div>
+
+        <div class="meta-label" style="margin-bottom:8px;">Клиент</div>
+        <div class="client-inline">
+          <div class="cl-avatar">КМ</div>
+          <div>
+            <div class="cl-name">АО «КазМунай»</div>
+            <div class="cl-id">CLT-0011</div>
+            <span class="cl-status">Думает / принимает решение</span>
+          </div>
+          <span class="cl-arrow">›</span>
+          <div class="cl-popup">
+            <div class="popup-row"><span class="popup-lbl">Телефон</span><span class="popup-val">+7 (727) 300-10-20</span></div>
+            <div class="popup-row"><span class="popup-lbl">Email</span><span class="popup-val">info@kazmunai.kz</span></div>
+            <div class="popup-row"><span class="popup-lbl">Город</span><span class="popup-val">Алматы</span></div>
+            <div class="popup-row"><span class="popup-lbl">Бюджет</span><span class="popup-val">5 000 000 ₸</span></div>
+            <div class="popup-row"><span class="popup-lbl">Ответственный</span><span class="popup-val">Ким А.</span></div>
+            <div class="popup-tags">
+              <span class="ptag">ДМС</span>
+              <span class="ptag">КАСКО</span>
+            </div>
+            <button class="popup-open-btn">Открыть карточку клиента →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- КОНТЕКСТ -->
+      <div class="block">
+        <div class="section-label">Контекст</div>
+        <div class="context-box">
+          <strong>Цель:</strong> согласовать условия ДМС. Ключевое лицо — HR-директор Ахметов Б. Ожидается ответ до конца недели. Финальная версия КП — со скидкой 8%.
+        </div>
+      </div>
+
+      <!-- ИСХОД ЗАДАЧИ -->
+      <div class="block">
+        <div class="section-label">Результат задачи</div>
+        <div class="outcome-hint">Выбери исход — система автоматически создаст следующую задачу.</div>
+        <div class="outcome-list">
+
+          <div class="outcome-item" id="out-1" onclick="selectOutcome(1,'green','Готов к КП — подготовить и отправить','Создать задачу: Подготовить КП','Т-08 · Ожидает ответа email')">
+            <div class="outcome-left">
+              <span class="outcome-dot green"></span>
+              <span class="outcome-title">Готов к КП — подготовить и отправить</span>
+            </div>
+            <div class="outcome-right">
+              <div class="outcome-next">Следующая задача: Подготовить КП</div>
+              <div class="outcome-next-id">Т-08 · Ожидает ответа email</div>
+            </div>
+          </div>
+
+          <div class="outcome-item" id="out-2" onclick="selectOutcome(2,'orange','Перенести консультацию','Создать задачу: Перенос встречи','Т-14 · Перенос встречи')">
+            <div class="outcome-left">
+              <span class="outcome-dot orange"></span>
+              <span class="outcome-title">Перенести консультацию</span>
+            </div>
+            <div class="outcome-right">
+              <div class="outcome-next">Следующая задача: Перенос встречи</div>
+              <div class="outcome-next-id">Т-14 · Перенос встречи</div>
+            </div>
+          </div>
+
+          <div class="outcome-item" id="out-3" onclick="selectOutcome(3,'red','Отказ клиента','Закрыть задачу / потерянный лид','Лид будет отмечен как потерянный')">
+            <div class="outcome-left">
+              <span class="outcome-dot red"></span>
+              <span class="outcome-title">Отказ клиента</span>
+            </div>
+            <div class="outcome-right">
+              <div class="outcome-next">Закрыть задачу</div>
+              <div class="outcome-next-id">Потерянный лид</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="side-col">
+
+      <!-- УЧАСТНИКИ -->
+      <div class="block">
+        <div class="section-label">Участники</div>
+        <div class="participants-list">
+          <div class="participant-row">
+            <div class="p-avatar" style="background:#2563eb">КА</div>
+            <div style="flex:1">
+              <div class="p-name">Ким А.</div>
+              <div class="p-role">Ответственный</div>
+            </div>
+            <span class="badge badge-work" style="font-size:10px;">Ведёт</span>
+          </div>
+          <div class="participant-row">
+            <div class="p-avatar" style="background:#16a34a">ПМ</div>
+            <div>
+              <div class="p-name">Петрова М.</div>
+              <div class="p-role">Наблюдатель</div>
+            </div>
+          </div>
+          <div class="participant-row">
+            <div class="p-avatar" style="background:#7c3aed">ЖД</div>
+            <div>
+              <div class="p-name">Жуков Д.</div>
+              <div class="p-role">Юридическое сопровождение</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn-outline" style="width:100%;font-size:12px;">+ Добавить участника</button>
+        </div>
+      </div>
+
+      <!-- СРОКИ -->
+      <div class="block">
+        <div class="section-label">Сроки</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <div class="meta-label">Дедлайн</div>
+            <div class="deadline-val">⚠ 18.02.2026 — просрочено</div>
+          </div>
+          <div>
+            <div class="meta-label">Создана</div>
+            <div class="meta-value">15.02.2026, 09:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ОБСУЖДЕНИЕ -->
+      <div class="block">
+        <div class="section-label">Обсуждение</div>
+        <div class="comments-list">
+          <div class="comment-item">
+            <div class="c-avatar" style="background:#2563eb">КА</div>
+            <div>
+              <div class="c-meta"><strong>Ким А.</strong> · 18.02 · 11:20</div>
+              <div class="c-text">Задача в работе, ожидаю ответа от клиента.</div>
+            </div>
+          </div>
+          <div class="comment-item">
+            <div class="c-avatar" style="background:#16a34a">ПМ</div>
+            <div>
+              <div class="c-meta"><strong>Петрова М.</strong> · 18.02 · 14:05</div>
+              <div class="c-text">@Ким А. КП обновлено, проверь перед отправкой.</div>
+            </div>
+          </div>
+          <div class="comment-item">
+            <div class="c-avatar" style="background:#2563eb">КА</div>
+            <div>
+              <div class="c-meta"><strong>Ким А.</strong> · 18.02 · 14:40</div>
+              <div class="c-text">Отправил. Клиент подтвердил получение ✓</div>
+            </div>
+          </div>
+        </div>
+        <div class="comment-input-row">
+          <textarea class="comment-input" rows="1" placeholder="Написать комментарий... (@упомянуть)"></textarea>
+          <button class="comment-send">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ЖУРНАЛ -->
+      <div class="block">
+        <div class="section-label">Журнал изменений</div>
+        <div class="journal-list">
+          <div class="journal-row">
+            <span class="j-date">18.02.2026, 10:15</span>
+            <span class="j-text"><strong>Ким А.:</strong> Статус → <span style="color:var(--accent-blue)">В работе</span></span>
+          </div>
+          <div class="journal-row">
+            <span class="j-date">17.02.2026, 16:30</span>
+            <span class="j-text"><strong>Петрова М.:</strong> Добавлена в участники</span>
+          </div>
+          <div class="journal-row">
+            <span class="j-date">15.02.2026, 09:00</span>
+            <span class="j-text"><strong>Ким А.:</strong> Задача создана</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="handleOverlay(event)">
+  <div class="modal">
+    <div class="modal-icon" id="m-icon">⚡</div>
+    <div class="modal-title" id="m-title">Подтверди выбранный исход</div>
+    <div class="modal-sub">Ты выбрал:</div>
+    <div class="modal-pill" id="m-pill">—</div>
+    <div class="modal-warn-box">
+      <svg width="15" height="15" fill="none" stroke="#9a3412" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Это действие <strong>необратимо</strong>. Система автоматически создаст следующую задачу и изменит статус. Отменить после подтверждения невозможно.</span>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" onclick="closeModal()">← Отмена</button>
+      <button class="modal-btn-confirm" id="m-confirm" onclick="confirmOutcome()">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let pending = null;
+
+function selectOutcome(id, color, title, next, note) {
+  pending = { id, color, title };
+
+  const icons = { green: '✅', orange: '🔄', red: '❌' };
+  document.getElementById('m-icon').textContent = icons[color];
+  document.getElementById('m-icon').className = 'modal-icon ' + (color === 'red' ? 'danger' : 'warn');
+  document.getElementById('m-title').textContent = color === 'red' ? 'Уверен? Это необратимо' : 'Подтверди выбранный исход';
+  document.getElementById('m-pill').textContent = title;
+  const btn = document.getElementById('m-confirm');
+  btn.className = 'modal-btn-confirm ' + color;
+  btn.textContent = color === 'red' ? '⚠ Да, зафиксировать отказ' : 'Подтвердить и продолжить →';
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  pending = null;
+}
+
+function handleOverlay(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function confirmOutcome() {
+  if (!pending) { closeModal(); return; }
+  document.querySelectorAll('.outcome-item').forEach(el => el.className = 'outcome-item');
+  const el = document.getElementById('out-' + pending.id);
+  if (el) el.classList.add('sel-' + pending.color);
+  closeModal();
+}
+
+document.querySelector('.comment-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Блок-схема воронки продаж (для печати)</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"></script>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --panel:#ffffff;
+      --line:#d9e1ec;
+      --line2:#bfcad8;
+      --text:#1f2937;
+      --muted:#64748b;
+      --btn:#f8fafc;
+      --btnh:#eef2f7;
+      --accent:#2563eb;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap{
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .panel{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--panel);
+      overflow:hidden;
+    }
+    .head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      background:#fbfdff;
+    }
+    .title{
+      font-size:14px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:2px;
+    }
+    .tools{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      height:32px;
+      min-width:32px;
+      padding:0 10px;
+      border:1px solid var(--line2);
+      border-radius:8px;
+      background:var(--btn);
+      color:var(--text);
+      font-size:12px;
+      cursor:pointer;
+    }
+    .btn:hover{ background:var(--btnh); border-color:#9fb0c5; }
+    .range{
+      width:140px;
+      accent-color: var(--accent);
+      cursor:pointer;
+    }
+    .zoom-text{
+      min-width:46px;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .viewport{
+      height: calc(100vh - 110px);
+      min-height: 760px;
+      overflow:auto;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148,163,184,.22) 1px, transparent 0) 0 0 / 22px 22px,
+        #fff;
+      position:relative;
+    }
+    .stage{
+      position:relative;
+      min-width:100%;
+      min-height:100%;
+    }
+    .canvas{
+      position:absolute;
+      top:0; left:0;
+      transform-origin: top left;
+      padding:14px;
+    }
+    .canvas svg{
+      display:block;
+      max-width:none !important;
+      height:auto;
+    }
+
+    /* Печать */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      body{ background:#fff; }
+      .wrap{ max-width:none; padding:0; }
+      .panel{
+        border:none;
+        border-radius:0;
+      }
+      .head{ display:none; }
+      .viewport{
+        height:auto !important;
+        min-height:0 !important;
+        overflow:visible !important;
+        background:#fff !important;
+      }
+      .stage{
+        width:auto !important;
+        height:auto !important;
+      }
+      .canvas{
+        position:static !important;
+        transform:none !important;
+        padding:0 !important;
+      }
+      .canvas svg{
+        width:100% !important;
+        height:auto !important;
+        max-width:100% !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="head">
+        <div>
+          <div class="title">Блок-схема воронки продаж</div>
+          <div class="subtitle">Светлая версия для печати • вертикальная компоновка • масштаб только для схемы</div>
+        </div>
+        <div class="tools">
+          <button class="btn" id="zoomOut" type="button">−</button>
+          <button class="btn" id="zoomIn" type="button">+</button>
+          <button class="btn" id="zoomReset" type="button">100%</button>
+          <button class="btn" id="zoomFit" type="button">FIT</button>
+          <input id="zoomRange" class="range" type="range" min="40" max="260" step="5" value="110" />
+          <span id="zoomPct" class="zoom-text">110%</span>
+          <button class="btn" id="printBtn" type="button">Печать</button>
+        </div>
+      </div>
+
+      <div id="viewport" class="viewport">
+        <div id="stage" class="stage">
+          <div id="diagram" class="canvas"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      securityLevel: "loose",
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "basis",
+        nodeSpacing: 75,
+        rankSpacing: 95
+      },
+      themeVariables: {
+        fontFamily: "Inter, Segoe UI, Arial",
+        fontSize: "12px",
+        primaryColor: "#eff6ff",
+        primaryTextColor: "#0f172a",
+        primaryBorderColor: "#2563eb",
+        lineColor: "#64748b",
+        secondaryColor: "#f8fafc",
+        tertiaryColor: "#ffffff",
+        clusterBkg: "#f8fafc",
+        clusterBorder: "#cbd5e1"
+      }
+    });
+
+    const DIAGRAM = `
+flowchart TB
+
+START([Входящий лид])
+
+S11["1.1 Получение лида<br/>Маркетинг"]
+D11{"Дубль?<br/>Спам?<br/>Температура?"}
+
+S21["2.1 Первый контакт<br/>Лидоруб"]
+D21{"Дозвон?<br/>Перезвон?<br/>Попытки менее 3?"}
+
+S22["2.2 Квалификация<br/>Лидоруб"]
+D22{"Целевой?<br/>Тайм-аут?"}
+
+H1["Передача 1<br/>Лидоруб → МП"]
+
+S31["3.1 Первый контакт МП<br/>МП"]
+D31{"Контакт?<br/>Консультация?<br/>Недозвон?"}
+
+S32["3.2 Консультация<br/>МП"]
+D32{"Готов к КП?<br/>Перенос?"}
+
+S33["3.3 КП и реакция<br/>МП"]
+D33{"Согласен?<br/>Возражение?<br/>Нет ответа?"}
+S33A["3.3A Работа с возражением<br/>МП"]
+
+S34["3.4 Согласие и документы<br/>МП"]
+D34{"Пакет полный?<br/>Напоминаний < 3?"}
+
+H2["Передача 2<br/>МП → Сервис"]
+
+S41["4.1 Принят в оформление<br/>Сервис-менеджер"]
+D41{"Документы ок?<br/>Нестыковка?"}
+
+S42["4.2 ЛС и андеррайтеры<br/>Сервис-менеджер"]
+D42{"Согласовано?<br/>Доработка?<br/>Отказ СК?"}
+
+S43["4.3 Договор<br/>Сервис-менеджер"]
+D43{"Согласован?<br/>Правки?<br/>Более 5 дней?"}
+ESC["Эскалация > 5 дней<br/>Руководитель"]
+
+S44["4.4 Подписание и оплата<br/>Сервис-менеджер"]
+D44{"Оплачено?<br/>Задержка?"}
+
+H3["Передача 3<br/>Сервис → МП"]
+
+S51["5.1 Сопровождение<br/>МП"]
+D51{"Доволен?<br/>Проблема?<br/>Риск оттока?"}
+
+S51P["5.1P Решение проблемы<br/>МП"]
+D51P{"Решено?"}
+
+S52["5.2 Продление и развитие<br/>МП"]
+D52{"Продлил?<br/>Апселл?<br/>Отказ?"}
+
+S53["5.3 Удержание<br/>МП"]
+D53{"Удержали?"}
+
+S24["Реактивация 6 мес<br/>МП"]
+D24{"Снова актуально?"}
+
+END_DUP([L-20 Дубликат])
+END_NT([L-21 Нецелевой])
+END_LOST([L-18 Потерянный])
+END_ARCH([L-19 Архивный])
+END_OK([L-10 Сделка закрыта])
+
+START --> S11
+S11 --> D11
+
+D11 -->|Дубль| END_DUP
+D11 -->|Спам| END_NT
+D11 -->|Холодный| S21
+D11 -->|Горячий| S31
+
+S21 --> D21
+D21 -->|Дозвонился| S22
+D21 -->|Недозвон 1-2| S21
+D21 -->|Перезвон| S21
+D21 -->|3+ попытки| END_ARCH
+D21 -->|Отказ| END_LOST
+
+S22 --> D22
+D22 -->|Целевой| H1
+D22 -->|Тайм-аут| S22
+D22 -->|Недозвон| S21
+D22 -->|Нецелевой| END_NT
+
+H1 --> S31
+
+S31 --> D31
+D31 -->|Контакт + встреча| S32
+D31 -->|Недозвон 1-2| S31
+D31 -->|3+ попытки| END_ARCH
+D31 -->|Отказ| END_LOST
+
+S32 --> D32
+D32 -->|Готов к КП| S33
+D32 -->|Перенос| S32
+D32 -->|Отказ| END_LOST
+
+S33 --> D33
+D33 -->|Согласен| S34
+D33 -->|Думает| S33
+D33 -->|Возражение| S33A
+D33 -->|Без ответа| END_ARCH
+S33A -->|Снято| S33
+S33A -->|Отказ| END_LOST
+
+S34 --> D34
+D34 -->|Пакет полный| H2
+D34 -->|Задержка| S34
+D34 -->|Отказ| END_LOST
+
+H2 --> S41
+
+S41 --> D41
+D41 -->|Всё ок| S42
+D41 -->|Нестыковка| S34
+D41 -->|Не хватает| S41
+
+S42 --> D42
+D42 -->|Согласовано| S43
+D42 -->|Доработка| S42
+D42 -->|Отказ СК| END_LOST
+
+S43 --> D43
+D43 -->|Согласован| S44
+D43 -->|Правки| S43
+D43 -->|Более 5 дней| ESC
+D43 -->|Отказ| END_LOST
+ESC -->|Разблокировано| S43
+ESC -->|Не решено| END_LOST
+
+S44 --> D44
+D44 -->|Оплачено| H3
+D44 -->|Задержка| S44
+D44 -->|Отказ| END_LOST
+
+H3 --> END_OK
+H3 --> S51
+
+S51 --> D51
+D51 -->|Доволен| S52
+D51 -->|Проблема| S51P
+D51 -->|Риск оттока| S53
+
+S51P --> D51P
+D51P -->|Решено| S51
+D51P -->|Недоволен| S53
+
+S52 --> D52
+D52 -->|Продлил| S51
+D52 -->|Апселл| S32
+D52 -->|Отказ| S24
+
+S53 --> D53
+D53 -->|Удержан| S51
+D53 -->|Не удержан| S24
+
+S24 --> D24
+D24 -->|Актуально| S22
+D24 -->|Нет| S24
+
+classDef mkt fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:1.4px
+classDef lead fill:#f3e8ff,stroke:#7c3aed,color:#4c1d95,stroke-width:1.4px
+classDef sales fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.4px
+classDef svc fill:#ccfbf1,stroke:#0f766e,color:#134e4a,stroke-width:1.4px
+classDef dec fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:1.4px
+classDef hand fill:#ffe4e6,stroke:#e11d48,color:#881337,stroke-width:1.4px
+classDef endnode fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-width:1.2px
+classDef good fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:1.4px
+
+class S11 mkt
+class S21,S22 lead
+class S31,S32,S33,S33A,S34,S51,S51P,S52,S53,S24 sales
+class S41,S42,S43,S44,ESC svc
+class D11,D21,D22,D31,D32,D33,D34,D41,D42,D43,D44,D51,D51P,D52,D53,D24 dec
+class H1,H2,H3 hand
+class END_DUP,END_NT,END_LOST,END_ARCH endnode
+class END_OK good
+`;
+
+    const state = {
+      scale: 1.10,
+      min: 0.40,
+      max: 2.60,
+      step: 0.10,
+      baseW: 0,
+      baseH: 0
+    };
+
+    const el = {
+      viewport: document.getElementById("viewport"),
+      stage: document.getElementById("stage"),
+      canvas: document.getElementById("diagram"),
+      range: document.getElementById("zoomRange"),
+      pct: document.getElementById("zoomPct"),
+      zoomIn: document.getElementById("zoomIn"),
+      zoomOut: document.getElementById("zoomOut"),
+      zoomReset: document.getElementById("zoomReset"),
+      zoomFit: document.getElementById("zoomFit"),
+      printBtn: document.getElementById("printBtn")
+    };
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function updateZoomLabel() {
+      el.range.value = String(Math.round(state.scale * 100));
+      el.pct.textContent = `${Math.round(state.scale * 100)}%`;
+    }
+
+    function applyScale(preserveCenter = true) {
+      if (!state.baseW || !state.baseH) return;
+
+      const prevScale = Number(el.stage.dataset.scale || state.scale);
+      let cx = 0, cy = 0;
+
+      if (preserveCenter) {
+        cx = (el.viewport.scrollLeft + el.viewport.clientWidth / 2) / prevScale;
+        cy = (el.viewport.scrollTop + el.viewport.clientHeight / 2) / prevScale;
+      }
+
+      el.canvas.style.transform = `scale(${state.scale})`;
+      el.stage.style.width = `${Math.ceil((state.baseW + 28) * state.scale)}px`;
+      el.stage.style.height = `${Math.ceil((state.baseH + 28) * state.scale)}px`;
+      el.stage.dataset.scale = String(state.scale);
+
+      if (preserveCenter) {
+        el.viewport.scrollLeft = Math.max(0, cx * state.scale - el.viewport.clientWidth / 2);
+        el.viewport.scrollTop = Math.max(0, cy * state.scale - el.viewport.clientHeight / 2);
+      }
+
+      updateZoomLabel();
+    }
+
+    function setScale(next, preserveCenter = true) {
+      state.scale = clamp(next, state.min, state.max);
+      applyScale(preserveCenter);
+    }
+
+    function zoomBy(delta) {
+      setScale(state.scale + delta, true);
+    }
+
+    function fitDiagram() {
+      if (!state.baseW || !state.baseH) return;
+      const fitX = (el.viewport.clientWidth - 20) / (state.baseW + 28);
+      const fitY = (el.viewport.clientHeight - 20) / (state.baseH + 28);
+      const fit = clamp(Math.min(fitX, fitY), state.min, state.max);
+      setScale(fit, false);
+      el.viewport.scrollTop = 0;
+      el.viewport.scrollLeft = 0;
+    }
+
+    async function renderDiagram() {
+      try {
+        const id = "mermaid-" + Date.now();
+        const { svg } = await mermaid.render(id, DIAGRAM);
+        el.canvas.innerHTML = svg;
+
+        const svgEl = el.canvas.querySelector("svg");
+        if (!svgEl) throw new Error("SVG не сгенерирован");
+
+        svgEl.style.display = "block";
+        svgEl.style.maxWidth = "none";
+
+        const vb = svgEl.viewBox && svgEl.viewBox.baseVal;
+        state.baseW = Math.ceil(vb && vb.width ? vb.width : svgEl.getBBox().width);
+        state.baseH = Math.ceil(vb && vb.height ? vb.height : svgEl.getBBox().height);
+
+        svgEl.setAttribute("width", state.baseW);
+        svgEl.setAttribute("height", state.baseH);
+
+        applyScale(false);
+        el.viewport.scrollTop = 0;
+        el.viewport.scrollLeft = 0;
+      } catch (e) {
+        el.canvas.innerHTML = `<div style="padding:16px;color:#b91c1c;font-family:monospace;white-space:pre-wrap">Ошибка Mermaid:\n${e.message}</div>`;
+        console.error(e);
+      }
+    }
+
+    el.zoomIn.addEventListener("click", () => zoomBy(state.step));
+    el.zoomOut.addEventListener("click", () => zoomBy(-state.step));
+    el.zoomReset.addEventListener("click", () => setScale(1, true));
+    el.zoomFit.addEventListener("click", () => fitDiagram());
+    el.printBtn.addEventListener("click", () => window.print());
+
+    el.range.addEventListener("input", (e) => {
+      setScale(Number(e.target.value) / 100, true);
+    });
+
+    el.viewport.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? state.step : -state.step);
+    }, { passive: false });
+
+    window.addEventListener("resize", () => applyScale(false));
+
+    renderDiagram();
+  </script>
+</body>
+</html>
